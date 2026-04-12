@@ -246,7 +246,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                 for (auto& en : enemies) {
                     SDL_FRect r = { en.x, en.y, en.w, en.h };
                     SDL_RenderTexture(renderer, en.isBoss ? (en.bossType == 1 ? boss1Tex : boss2Tex) : enemyTex, NULL, &r);
-                    if (en.isBoss) {
+                    if (en.isBoss) {    /// Vẽ thanh máu cho Boss
                         SDL_FRect hpBarBg = { en.x, en.y - 25, en.w, 12 }, hpBar = { en.x, en.y - 25, (en.hp / en.maxHp) * en.w, 12 };
                         SDL_SetRenderDrawColor(renderer, 60, 0, 0, 255); SDL_RenderFillRect(renderer, &hpBarBg);
                         SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255); SDL_RenderFillRect(renderer, &hpBar);
