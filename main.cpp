@@ -231,15 +231,15 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
             } else SDL_SetRenderViewport(renderer, NULL);
 
             SDL_RenderTexture(renderer, bgTex, NULL, NULL);/// vẽ game chính
-
+///// Vẽ đạn người chơi
             if (currentState != STATE_VICTORY) {
                 for (auto& b : bullets) {
-                    SDL_FRect r = {b.x, b.y, 25, 40};
+                    SDL_FRect r = {b.x, b.y, 25, 40};/// // Phân biệt màu đạn: đạn mạnh màu vàng, đạn thường màu xanh cyan
                     SDL_SetTextureColorMod(bulletTex, b.isSuper ? 255 : 100, b.isSuper ? 255 : 255, b.isSuper ? 100 : 255);
                     SDL_RenderTexture(renderer, bulletTex, NULL, &r);
-                }
+                } ///Vẽ đạn địch
                 for (auto& eb : enemyBullets) {
-                    bool isBossBullet = (abs(eb.vx) > 1.0f || abs(eb.vy) > 7.5f);
+                    bool isBossBullet = (abs(eb.vx) > 1.0f || abs(eb.vy) > 7.5f);/// Đạn Boss màu đỏ, đạn thường màu hồng tím
                     SDL_SetTextureColorMod(bulletTex, isBossBullet ? 255 : 200, isBossBullet ? 50 : 255, isBossBullet ? 50 : 200);
                     SDL_FRect r = {eb.x, eb.y, 22, 38}; SDL_RenderTexture(renderer, bulletTex, NULL, &r);
                 }
