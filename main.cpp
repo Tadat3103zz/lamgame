@@ -71,7 +71,10 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                     if (col(mouseRect, btnStart)) { resetGame(); currentState = STATE_PLAYING; }
                     else if (col(mouseRect, btnQuit)) running = false;
                 }
-                else if (currentState == STATE_PLAYING && !isPaused&& ev.button.button == SDL_BUTTON_LEFT)  /// chỉnh chuột phải bắn là "RIGHT", chuột trái thôi bắn
+                //else if (currentState == STATE_PLAYING && !isPaused&& ev.button.button == SDL_BUTTON_LEFT)  /// chỉnh chuột phải bắn là "RIGHT", chuột trái thôi bắn
+                 // Thêm điều kiện: HOẶC là bấm chuột trái, HOẶC là bấm phím Space
+                    else if (currentState == STATE_PLAYING && !isPaused &&
+                    (ev.button.button == SDL_BUTTON_LEFT || (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_SPACE)))
                     {
                     playSound(sndShoot, audioDevice, activeStreams);
                     if(!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0001);/// MỚI: Giảm âm lượng tiếng đạn ngay sau khi phát
@@ -101,8 +104,24 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                     if (bulletMode == 1 && powerCycleTimer > 400) { bulletMode = 3; powerCycleTimer = 0; }///Sau 400 khung hình (~6-7 giây) chuyển từ Mode 1 (đơn) sang Mode 3 (chùm)
                     else if (bulletMode == 3 && powerCycleTimer > 200) { bulletMode = 1; powerCycleTimer = 0; }///Sau 200 khung hình (~3 giây) chuyển từ Mode 3 về Mode 1
                         /// di chuyển người chơi mượt mà theo chuột
-                    px += (mx - (pW/2.0f) - px) * 0.5f;///chỉnh delay thì cho thành 0.03...
-                    py += (my - (pH/2.0f) - py) * 0.5f;
+                    ///px += (mx - (pW/2.0f) - px) * 0.5f;///chỉnh delay thì cho thành 0.03...
+                    ///py += (my - (pH/2.0f) - py) * 0.5f;
+                    /// --- MỚI: DI CHUYỂN BẰNG BÀN PHÍM ---
+                    const bool* keys = SDL_GetKeyboardState(NULL); // Lấy trạng thái bàn phím
+                    float speed = 12.0f; /// Tốc độ bay (bạn có thể tăng/giảm số này cho vừa tay)
+
+                    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])    py -= speed; // Bay lên
+                    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])  py += speed; // Bay xuống
+                    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])  px -= speed; // Sang trái
+                    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) px += speed; // Sang phải
+
+                    // Giữ cho phi thuyền không bay lọt ra khỏi màn hình
+                    if (px < 0) px = 0;
+                    if (py < 0) py = 0;
+                    if (px > WIDTH - pW) px = WIDTH - pW;
+                    if (py > HEIGHT - pH) py = HEIGHT - pH;
+                    /// ------------------------------------
+
 
                     bool bossPresent = false;//Duyệt danh sách quái địch (enemies) để kiểm tra xem có Boss nào còn sống trên màn hình không.
                      for (auto& e : enemies) if (e.isBoss) bossPresent = true;
