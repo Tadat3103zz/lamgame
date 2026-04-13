@@ -74,7 +74,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                 else if (currentState == STATE_PLAYING && !isPaused&& ev.button.button == SDL_BUTTON_LEFT)  /// chỉnh chuột phải bắn là "RIGHT", chuột trái thôi bắn
                     {
                     playSound(sndShoot, audioDevice, activeStreams);
-                    if(!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 005);/// MỚI: Giảm âm lượng tiếng đạn ngay sau khi phát
+                    if(!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0001);/// MỚI: Giảm âm lượng tiếng đạn ngay sau khi phát
                         ///Tạo viên đạn dựa trên bulletMode
 
                     if (bulletMode == 1)/// vitri x, vitri y, vx,vy, đang hđ, ko phải đạn mạnh
@@ -83,6 +83,8 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                         bullets.push_back({ px + pW/2 - 12, py, 0, -25, true, true });///Mode 3: Bắn 3 viên tản ra, sát thương mạnh hơn (isSuper = true)
                         bullets.push_back({ px + pW/2 - 40, py + 20, -4, -22, true, true });
                         bullets.push_back({ px + pW/2 + 15, py + 20, 4, -22, true, true });
+                        //bullets.push_back({ px + pW/2 - 25, py, 0, -25, true, true });
+
                     }
                     }
 
@@ -99,14 +101,16 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                     if (bulletMode == 1 && powerCycleTimer > 400) { bulletMode = 3; powerCycleTimer = 0; }///Sau 400 khung hình (~6-7 giây) chuyển từ Mode 1 (đơn) sang Mode 3 (chùm)
                     else if (bulletMode == 3 && powerCycleTimer > 200) { bulletMode = 1; powerCycleTimer = 0; }///Sau 200 khung hình (~3 giây) chuyển từ Mode 3 về Mode 1
                         /// di chuyển người chơi mượt mà theo chuột
-                    px += (mx - (pW/2.0f) - px) * 0.15f;///chỉnh delay thì cho thành 0.03...
-                    py += (my - (pH/2.0f) - py) * 0.15f;
+                    px += (mx - (pW/2.0f) - px) * 0.5f;///chỉnh delay thì cho thành 0.03...
+                    py += (my - (pH/2.0f) - py) * 0.5f;
 
                     bool bossPresent = false;//Duyệt danh sách quái địch (enemies) để kiểm tra xem có Boss nào còn sống trên màn hình không.
                      for (auto& e : enemies) if (e.isBoss) bossPresent = true;
                     if (!bossPresent) {// Nếu không có Boss nào trên màn hình thì mới xử lý việc sinh quái mới hoặc chuyển màn.
                         if (boss2Spawned) //Nếu Boss 2 đã từng xuất hiện và giờ vừa bị tiêu diệt,trò chơi chuyển sang trạng thái Thắng và phát âm thanh chiến thắng.
-                            { currentState = STATE_VICTORY; playSound(sndWin, audioDevice, activeStreams); }
+                            { currentState = STATE_VICTORY; playSound(sndWin, audioDevice, activeStreams);
+                                if (!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0.5f); /// chỉnh âm lượng win
+                             }
                         else {/// tăng tần suất  sinh quái thường
                             int spawnRate = max(30, 70 - (score / 25));///score là điểm người chơi
                             if (gameFrame % spawnRate == 0) spawnEnemy();// về sau khi điểm tăng thì quá suất hiện càng nhanh
@@ -158,6 +162,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                                     score += en.isBoss ? 500 : 10;/// côngj điểm quái thường 10 boss 500
                                     if (en.isBoss) {/// nếu boss chết
                                         playSound(sndBossNo, audioDevice, activeStreams); /// phát âm thành nổ
+                                        if (!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0.4f);///âm lượng nổ
                                         shakeIntensity = 75.0f; flashTimer = 4;///rung màn hình, chớp ánh sáng trắng flashtimer
                                         /// tạo vụ nổ  màu tuỳ ý tâm x, tâm y                số lượng hạt           tốc độ , kích thước , thời gian xuất hiện
                                         createMegaExplosion(en.x + en.w/2, en.y + en.h/2, 350, {255, 140, 0, 255}, 24.0f, 10.0f, 35.0f);/// đổi màu ở đây
@@ -180,6 +185,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                         currentState = STATE_GAMEOVER;// chuyển thành thua
                          shakeIntensity = 80.0f; flashTimer = 5; /// rung màn hình mạnh , chớp trắng
                         playSound(sndLose, audioDevice, activeStreams);
+                        if (!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0.3f); ///âm lượng thua
                         createMegaExplosion(px + pW/2, py + pH/2, 400, {255, 50, 50, 255}, 25.0f, 10.0f, 30.0f);/// tạo vụ nổ che kín máy bay
                     }
                 }
