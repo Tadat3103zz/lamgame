@@ -4,7 +4,7 @@
 #include <ctime>
 #include <algorithm>
 #include <cmath>
-
+#include<string>
 #include "Types.h"
 #include "Globals.h"
 #include "Audio.h"
@@ -13,13 +13,17 @@
 
 using namespace std;
 
+// --- MỚI: Khai báo hàm (Forward Declaration) để C++ biết có hàm này ở cuối file ---
+void drawDigit(SDL_Renderer* renderer, int digit, float x, float y, float scale);
+void drawScore(SDL_Renderer* renderer, int score, float x, float y, float scale);
+
 int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
     srand(time(0));
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) return -1;/// khởi tạo hệ thông video và audio của sdl. nếu thất bại sẽ kết thúc với -1
-    SDL_AudioDeviceID audioDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
-    SDL_Window* window = SDL_CreateWindow("Elite Fleet - Bullet Evolution", WIDTH, HEIGHT, 0);
-    SDL_Renderer* renderer = SDL_CreateRenderer(window, NULL);
-    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_AudioDeviceID audioDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);/// am thanh
+    SDL_Window* window = SDL_CreateWindow("Elite Fleet - Bullet Evolution", WIDTH, HEIGHT, 0);///mo cua so
+    SDL_Renderer* renderer = SDL_CreateRenderer(window, NULL);/// ve mọi thứ
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);/// trong suốt
 // cập nhật đường dẫn file nếu chuyển ảnh vào thư mục
     SDL_Texture* menuTex = SDL_CreateTextureFromSurface(renderer, SDL_LoadBMP("assets/images/giaodiengamee.bmp"));// menutex và bgtex không cần xoá nền
     SDL_Texture* bgTex = SDL_CreateTextureFromSurface(renderer, SDL_LoadBMP("assets/images/background.bmp"));
@@ -77,7 +81,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                     (ev.button.button == SDL_BUTTON_LEFT || (ev.type == SDL_EVENT_KEY_DOWN && ev.key.key == SDLK_SPACE)))
                     {
                     playSound(sndShoot, audioDevice, activeStreams);
-                    if(!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0001);/// MỚI: Giảm âm lượng tiếng đạn ngay sau khi phát
+                    if(!activeStreams.empty()) SDL_SetAudioStreamGain(activeStreams.back(), 0.05);/// MỚI: Giảm âm lượng tiếng đạn ngay sau khi phát
                         ///Tạo viên đạn dựa trên bulletMode
 
                     if (bulletMode == 1)/// vitri x, vitri y, vx,vy, đang hđ, ko phải đạn mạnh
@@ -104,16 +108,16 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                     if (bulletMode == 1 && powerCycleTimer > 400) { bulletMode = 3; powerCycleTimer = 0; }///Sau 400 khung hình (~6-7 giây) chuyển từ Mode 1 (đơn) sang Mode 3 (chùm)
                     else if (bulletMode == 3 && powerCycleTimer > 200) { bulletMode = 1; powerCycleTimer = 0; }///Sau 200 khung hình (~3 giây) chuyển từ Mode 3 về Mode 1
                         /// di chuyển người chơi mượt mà theo chuột
-                    ///px += (mx - (pW/2.0f) - px) * 0.5f;///chỉnh delay thì cho thành 0.03...
-                    ///py += (my - (pH/2.0f) - py) * 0.5f;
+                    px += (mx - (pW/2.0f) - px) * 0.5f;///chỉnh delay thì cho thành 0.03...
+                    py += (my - (pH/2.0f) - py) * 0.5f;
                     /// --- MỚI: DI CHUYỂN BẰNG BÀN PHÍM ---
-                    const bool* keys = SDL_GetKeyboardState(NULL); // Lấy trạng thái bàn phím
-                    float speed = 12.0f; /// Tốc độ bay (bạn có thể tăng/giảm số này cho vừa tay)
+                    ///const bool* keys = SDL_GetKeyboardState(NULL); // Lấy trạng thái bàn phím
+                    ///float speed = 12.0f; /// Tốc độ bay (bạn có thể tăng/giảm số này cho vừa tay)
 
-                    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])    py -= speed; // Bay lên
-                    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])  py += speed; // Bay xuống
-                    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])  px -= speed; // Sang trái
-                    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) px += speed; // Sang phải
+                    ///if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])    py -= speed; // Bay lên
+                    ///if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])  py += speed; // Bay xuống
+                    ///if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])  px -= speed; // Sang trái
+                    ///if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) px += speed; // Sang phải
 
                     // Giữ cho phi thuyền không bay lọt ra khỏi màn hình
                     if (px < 0) px = 0;
@@ -134,7 +138,7 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
                             int spawnRate = max(30, 70 - (score / 25));///score là điểm người chơi
                             if (gameFrame % spawnRate == 0) spawnEnemy();// về sau khi điểm tăng thì quá suất hiện càng nhanh
                             if (score >= 200 && !boss1Spawned) { spawnBoss(1); boss1Spawned = true; }/// dk sinh boss dựa trên điểm số
-                            else if (score >= 800 && !boss2Spawned) { spawnBoss(2); boss2Spawned = true; }
+                            else if (score >=800 && !boss2Spawned) { spawnBoss(2); boss2Spawned = true; }
                         }
                     }
                     //duyệt tất cả quái địch. phân biệt boss và quái thường
@@ -298,6 +302,31 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
             if (isPaused) {
                 SDL_SetRenderDrawColor(renderer, 0, 0, 0, 150); SDL_FRect overlay = {0, 0, WIDTH, HEIGHT}; SDL_RenderFillRect(renderer, &overlay);
             }
+
+
+            // Chỉ thực thi đoạn code này nếu game đang ở trạng thái KẾT THÚC (Thua) hoặc CHIẾN THẮNG
+            if (currentState == STATE_GAMEOVER || currentState == STATE_VICTORY) {
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, 150);
+                /// Set màu đen (R=0, G=0, B=0) với độ mờ (Alpha) là 150/255.
+                SDL_FRect bgRect = { (float)WIDTH / 2.0f - 150.0f, (float)HEIGHT / 2.0f - 50.0f, 300.0f, 100.0f };
+                // Tạo một hình chữ nhật kích thước 300x100.
+                // Tọa độ X, Y được trừ đi một nửa chiều rộng/cao của chính nó để hộp nằm đúng chính giữa màn hình.
+                SDL_RenderFillRect(renderer, &bgRect);
+                string scoreStr = to_string(score);
+                // Chuyển điểm (int) thành chuỗi (string) để đếm xem có bao nhiêu chữ số.
+                float scale = 8.0f;
+                float totalWidth = scoreStr.length() * 4.0f * scale - scale;
+               // --- PHẦN 3: TÌM TỌA ĐỘ ĐỂ CĂN GIỮA ---
+               // Tọa độ X bắt đầu vẽ = Điểm chính giữa màn hình (WIDTH / 2) TRỪ ĐI một nửa tổng chiều dài chuỗi.
+                float startX = (float)WIDTH / 2.0f - totalWidth / 2.0f;
+
+                // Tọa độ Y bắt đầu vẽ = Điểm chính giữa màn hình (HEIGHT / 2) TRỪ ĐI một nửa chiều cao của chữ số.
+                // Vì font chữ có 5 hàng, nên chiều cao tổng là 5.0f * scale.
+                float startY = (float)HEIGHT / 2.0f - (5.0f * scale) / 2.0f;
+
+            // Cuối cùng, truyền toàn bộ tọa độ hoàn hảo đó vào hàm vẽ
+                drawScore(renderer, score, startX, startY, scale);
+            }
         }
 
         SDL_RenderPresent(renderer); SDL_Delay(16);
@@ -314,4 +343,37 @@ int main(int argc, char* argv[]) { // khởi tạo sdl và tài nguyên
     SDL_DestroyTexture(bulletTex); SDL_DestroyTexture(heartTex);
     SDL_Quit();
     return 0;
+}
+void drawDigit(SDL_Renderer* renderer, int digit, float x, float y, float scale) {
+    // Ma trận font chữ số 0-9 (1 = tô màu, 0 = không tô)
+    static const int font[10][15] = {
+        {1,1,1, 1,0,1, 1,0,1, 1,0,1, 1,1,1}, // 0
+        {0,1,0, 1,1,0, 0,1,0, 0,1,0, 1,1,1}, // 1
+        {1,1,1, 0,0,1, 1,1,1, 1,0,0, 1,1,1}, // 2
+        {1,1,1, 0,0,1, 1,1,1, 0,0,1, 1,1,1}, // 3
+        {1,0,1, 1,0,1, 1,1,1, 0,0,1, 0,0,1}, // 4
+        {1,1,1, 1,0,0, 1,1,1, 0,0,1, 1,1,1}, // 5
+        {1,1,1, 1,0,0, 1,1,1, 1,0,1, 1,1,1}, // 6
+        {1,1,1, 0,0,1, 0,0,1, 0,0,1, 0,0,1}, // 7
+        {1,1,1, 1,0,1, 1,1,1, 1,0,1, 1,1,1}, // 8
+        {1,1,1, 1,0,1, 1,1,1, 0,0,1, 1,1,1}  // 9
+    };
+    for (int i = 0; i < 15; i++) {
+        if (font[digit][i]) {
+            SDL_FRect r = { x + (i % 3) * scale, y + (i / 3) * scale, scale, scale };
+            SDL_RenderFillRect(renderer, &r);
+        }
+    }
+}
+
+void drawScore(SDL_Renderer* renderer, int score, float x, float y, float scale) {
+    string s = to_string(score);
+    float currentX = x;
+    SDL_SetRenderDrawColor(renderer, 255, 215, 0, 255); // Màu vàng Gold cho điểm số
+    for (char c : s) {
+        if (c >= '0' && c <= '9') {
+            drawDigit(renderer, c - '0', currentX, y, scale);
+        }
+        currentX += 4 * scale; // Khoảng cách giữa các số (3 cột pixel + 1 khoảng trống)
+    }
 }
